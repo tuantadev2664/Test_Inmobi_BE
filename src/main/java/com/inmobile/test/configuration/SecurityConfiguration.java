@@ -20,7 +20,8 @@ public class SecurityConfiguration {
     private static final String[] WHILE_LIST = {
             "/login",
             "/register",
-            "/refresh-token"
+            "/refresh-token",
+            "/transaction"
     };
 
     @Bean

@@ -12,6 +12,7 @@ import com.nimbusds.jose.shaded.gson.Gson;
 import com.nimbusds.jose.shaded.gson.JsonObject;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.jspecify.annotations.Nullable;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.jwt.Jwt;
@@ -31,7 +32,7 @@ public class PaymentController {
     private final PaymentService paymentService;
 
     @PostMapping("/buy-turns")
-    ApiResponse<PaymentResponse> buy(@RequestBody @Valid PaymentRequest request, @AuthenticationPrincipal Jwt jwt, HttpServletRequest httpRequest) throws Exception {
+    ApiResponse<PaymentResponse> buy(@RequestBody @Nullable @Valid PaymentRequest request, @AuthenticationPrincipal Jwt jwt, HttpServletRequest httpRequest) throws Exception {
         var userId = jwt.getSubject();
         String ipAddr = PaymentConfiguration.getIpAddress(httpRequest);
         var data = paymentService.createPayment(ipAddr, Long.valueOf(userId));
@@ -39,7 +40,7 @@ public class PaymentController {
     }
 
     @GetMapping("/transaction")
-    ApiResponse<String> transaction(@RequestParam(value = "vnp_OrderInfo") String orderInfo, @RequestParam(value = "vnp_ResponseCode") String responseCode) throws Exception {
+    ApiResponse<String> transaction(@RequestParam String orderInfo, @RequestParam String responseCode ) throws Exception {
 
         Long userId = Long.valueOf(orderInfo.split(":")[1].trim());
         var data = paymentService.handleCallback(responseCode, userId);

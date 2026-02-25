@@ -12,7 +12,7 @@ import java.util.*;
 
 public class PaymentConfiguration {
     public static String vnp_PayUrl = "https://sandbox.vnpayment.vn/paymentv2/vpcpay.html";
-    public static String vnp_ReturnUrl = "http://localhost:8080/transaction";
+    public static String vnp_ReturnUrl = "http://localhost:3000/api/payment/callback";
     public static String vnp_TmnCode = "1ALIGYR1";
     public static String secretKey = "B6GAKSMG7QUFB68X88QIBSXHLL69C9J9";
     public static String vnp_ApiUrl = "https://sandbox.vnpayment.vn/merchant_webapi/api/transaction";

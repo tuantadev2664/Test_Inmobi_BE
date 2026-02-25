@@ -7,8 +7,10 @@ import com.inmobile.test.dtos.responses.ApiResponse;
 import com.inmobile.test.dtos.responses.GuessResponse;
 import com.inmobile.test.dtos.responses.LoginResponse;
 import com.inmobile.test.services.GuessService;
+import com.inmobile.test.services.impls.UserService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.jspecify.annotations.Nullable;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.jwt.Jwt;
@@ -23,11 +25,22 @@ import org.springframework.web.bind.annotation.RestController;
 public class GuessController {
 
     private final GuessService guessService;
+    private final UserService userService;
 
     @PostMapping("/guess")
     ApiResponse<GuessResponse> guess(@RequestBody @Valid GuessRequest request, @AuthenticationPrincipal Jwt jwt) throws Exception {
         var userId = jwt.getSubject();
+        var isHaveTurns = userService.isHaveTurns(Long.valueOf(userId));
+        if(!isHaveTurns){
+            return new ApiResponse<GuessResponse> (HttpStatus.BAD_REQUEST.value(), "No Turn left, please buy new turns", null);
+        }
+
         var data = guessService.guess(request, Long.valueOf(userId));
-        return new ApiResponse<GuessResponse> (HttpStatus.OK.value(), "success", data);
+
+        if(data.isWin()){
+            return new ApiResponse<GuessResponse> (HttpStatus.OK.value(), "Congratulations! You guessed the number.", data);
+        } else {
+            return new ApiResponse<GuessResponse> (HttpStatus.BAD_REQUEST.value(), "Try again", null);
+        }   
     }
 }

@@ -7,14 +7,12 @@ import com.inmobile.test.dtos.responses.ApiResponse;
 import com.inmobile.test.dtos.responses.CreateUserResponse;
 import com.inmobile.test.dtos.responses.LoginResponse;
 import com.inmobile.test.dtos.responses.TokenResponse;
+import com.inmobile.test.services.AuthenticationService;
 import com.inmobile.test.services.impls.UserService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequiredArgsConstructor
@@ -22,6 +20,7 @@ import org.springframework.web.bind.annotation.RestController;
 public class AuthController {
 
     private final UserService userService;
+    private final AuthenticationService authenticationService;
 
     @PostMapping("/login")
     ApiResponse<LoginResponse> login(@RequestBody @Valid LoginRequest request) {
@@ -41,5 +40,12 @@ public class AuthController {
     ApiResponse<TokenResponse> refreshToken(@RequestBody @Valid RefreshTokenRequest request) throws Exception{
         var data = userService.refresh(request);
         return new ApiResponse<TokenResponse> (HttpStatus.OK.value(), "Refresh Token success", data);
+    }
+
+    @GetMapping("/login-google")
+    ApiResponse<LoginResponse> loginGoogle(@RequestParam String code) throws Exception{
+        var data = authenticationService.loginGoogle(code);
+
+        return new ApiResponse<LoginResponse> (HttpStatus.OK.value(), "Login google success", data);
     }
 }

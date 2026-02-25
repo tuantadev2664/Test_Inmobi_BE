@@ -32,7 +32,7 @@ public class GuessService {
         log.info("User {} guessed {}, system number is {}", user.getEmail(), request.getUserNumber(), systemNumber);
 
         double winChance = ThreadLocalRandom.current().nextDouble(0, 1);
-        boolean win = request.getUserNumber() == systemNumber && winChance < 0.05;
+        boolean win = request.getUserNumber() == systemNumber && winChance < 0.5;
 
         log.info("User {} guessed {}, system number is {}, winChance {}", user.getEmail(), request.getUserNumber(), systemNumber, winChance);
 
@@ -42,6 +42,6 @@ public class GuessService {
 
         userRepository.save(user);
 
-        return new GuessResponse(systemNumber);
+        return new GuessResponse(systemNumber, win, request.getUserNumber());
     }
 }

@@ -88,6 +88,14 @@ public class UserService implements UserServiceInterface {
         return list;
     }
 
+    public boolean isHaveTurns(Long userId){
+        var user = userRepository.findById(userId).orElse(null);
+        if(user != null){
+            return  user.getTurns() > 0;
+        }
+        return false;
+    }
+
     @Override
     public TokenResponse refresh(RefreshTokenRequest request) throws Exception {
         RefreshToken savedToken = refreshTokenRepository.findByRefreshToken(request.getRefreshToken())

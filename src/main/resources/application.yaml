@@ -14,3 +14,8 @@ spring:
 
 jwt:
   secret-key: +H0WZ2cfLZ/6E8OIG/OI9JB9j2ZUpMKVSeWEc0dRCRsT+NqVdBZbWyrMLzsgg1LjPdcb62eiRZYm0AC5j59Ie5PLCYjwIFqBwzuCPRVvnXI=
+
+google:
+  client-id: ${GOOGLE_CLIENT_ID}
+  secret-key: ${GOOGLE_CLIENT_SECRET}
+  redirect-uri: http://localhost:3000/api/auth/google/callback

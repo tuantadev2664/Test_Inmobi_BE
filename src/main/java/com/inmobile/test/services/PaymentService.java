@@ -92,7 +92,7 @@ public class PaymentService {
 
         User user = userRepository.findById(userId)
                 .orElseThrow(() -> new Exception("User not found"));
-        user.setTurns(user.getTurns() + 10);
+        user.setTurns(user.getTurns() + 5);
         userRepository.save(user);
 
         return "Payment success, added 10 turns";

@@ -275,6 +275,15 @@ curl -X GET http://localhost:8080/transaction \
   -H "Authorization: Bearer your_access_token_here"
 ```
 
+#### TEST VNPay
+
+- so the: 9704198526191432198
+- chu tk: NGUYEN VAN A
+- date: 07/15
+
+**OTP**
+123456
+
 ---
 
 ## Configuration

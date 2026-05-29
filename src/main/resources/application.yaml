@@ -7,6 +7,11 @@ spring:
     username: sa
     password: 123456
 
+  data:
+    redis:
+      host: localhost
+      port: 6379
+
   jpa:
     hibernate:
       ddl-auto: update
@@ -14,6 +19,11 @@ spring:
 
 jwt:
   secret-key: +H0WZ2cfLZ/6E8OIG/OI9JB9j2ZUpMKVSeWEc0dRCRsT+NqVdBZbWyrMLzsgg1LjPdcb62eiRZYm0AC5j59Ie5PLCYjwIFqBwzuCPRVvnXI=
+
+vnpay:
+  secret-key: XZQF8Q1S2T4RD9PMK581Z7MO1RLQ6OQ7
+  return-url: http://localhost:3000/api/payment/callback
+  tmn-code: LN0R1SHB
 
 google:
   client-id: ${GOOGLE_CLIENT_ID}

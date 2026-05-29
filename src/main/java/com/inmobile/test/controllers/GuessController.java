@@ -30,17 +30,17 @@ public class GuessController {
     @PostMapping("/guess")
     ApiResponse<GuessResponse> guess(@RequestBody @Valid GuessRequest request, @AuthenticationPrincipal Jwt jwt) throws Exception {
         var userId = jwt.getSubject();
-        var isHaveTurns = userService.isHaveTurns(Long.valueOf(userId));
-        if(!isHaveTurns){
-            return new ApiResponse<GuessResponse> (HttpStatus.BAD_REQUEST.value(), "No Turn left, please buy new turns", null);
-        }
-
+        // var isHaveTurns = userService.isHaveTurns(Long.valueOf(userId));
+        // if(!isHaveTurns){
+        //     return new ApiResponse<GuessResponse> (HttpStatus.BAD_REQUEST.value(), "No Turn left, please buy new turns", null);
+        // }
+  
         var data = guessService.guess(request, Long.valueOf(userId));
 
         if(data.isWin()){
             return new ApiResponse<GuessResponse> (HttpStatus.OK.value(), "Congratulations! You guessed the number.", data);
         } else {
-            return new ApiResponse<GuessResponse> (HttpStatus.BAD_REQUEST.value(), "Try again", null);
+            return new ApiResponse<GuessResponse> (HttpStatus.BAD_REQUEST.value(), "Sorry, you didn't guess the number.", data);
         }   
     }
 }

@@ -1,25 +1,50 @@
 package com.inmobile.test.configuration;
 
 import jakarta.servlet.http.HttpServletRequest;
+import lombok.extern.slf4j.Slf4j;
+
+import java.net.URLEncoder;
+import java.nio.charset.StandardCharsets;
 
 import javax.crypto.Mac;
 import javax.crypto.spec.SecretKeySpec;
+
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.stereotype.Component;
+
 import java.io.UnsupportedEncodingException;
-import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.util.*;
 
+
+@Slf4j(topic = "PAYMENT-CONFIGURATION")
+@Component
 public class PaymentConfiguration {
     public static String vnp_PayUrl = "https://sandbox.vnpayment.vn/paymentv2/vpcpay.html";
-    public static String vnp_ReturnUrl = "http://localhost:3000/api/payment/callback";
-    public static String vnp_TmnCode = "1ALIGYR1";
-    public static String secretKey = "B6GAKSMG7QUFB68X88QIBSXHLL69C9J9";
+    public static String vnp_ReturnUrl;
+    public static String vnp_TmnCode;
+    public static String secretKey;
     public static String vnp_ApiUrl = "https://sandbox.vnpayment.vn/merchant_webapi/api/transaction";
 
     public static String vnp_Version = "2.1.0";
     public static String vnp_Command = "pay";
     public static String orderType = "other";
+
+    @Value("${vnpay.return-url}")
+    public void setReturnUrl(String val){
+        vnp_ReturnUrl = val;
+    };
+
+    @Value("${vnpay.tmn-code}")
+    public void setTmnCode(String val){
+        vnp_TmnCode = val;
+    }
+
+    @Value("${vnpay.secret-key}")
+    public void setSecretKey(String val){
+        secretKey = val;
+    }
 
     public static String md5(String message) {
         String digest = null;
@@ -62,20 +87,18 @@ public class PaymentConfiguration {
         List fieldNames = new ArrayList(fields.keySet());
         Collections.sort(fieldNames);
         StringBuilder sb = new StringBuilder();
-        Iterator itr = fieldNames.iterator();
-        while (itr.hasNext()) {
-            String fieldName = (String) itr.next();
+        for (Object name : fieldNames) {
+            String fieldName = (String) name;
             String fieldValue = (String) fields.get(fieldName);
-            if ((fieldValue != null) && (fieldValue.length() > 0)) {
+            if (fieldValue != null && !fieldValue.isEmpty()) {
+                if (sb.length() > 0) sb.append("&");
                 sb.append(fieldName);
                 sb.append("=");
-                sb.append(fieldValue);
-            }
-            if (itr.hasNext()) {
-                sb.append("&");
+                sb.append(URLEncoder.encode(fieldValue, StandardCharsets.US_ASCII));
             }
         }
-        return hmacSHA512(secretKey,sb.toString());
+        log.info("Data to hash: {}", sb);
+        return hmacSHA512(secretKey, sb.toString());
     }
 
     public static String hmacSHA512(final String key, final String data) {

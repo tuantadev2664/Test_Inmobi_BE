@@ -1,5 +1,6 @@
 package com.inmobile.test.mapper;
 
+import com.inmobile.test.dtos.LeaderboardEntryDTO;
 import com.inmobile.test.dtos.UserDTO;
 import com.inmobile.test.dtos.requests.CreateUserRequest;
 import com.inmobile.test.dtos.responses.CreateUserResponse;
@@ -15,4 +16,6 @@ public interface UserMapper {
     CreateUserResponse toUserResponse(User user);
 
     UserDTO toUserDTO(User user);
+
+    LeaderboardEntryDTO toLeaderboardEntryDTO(User user);
 }

@@ -1,5 +1,6 @@
 package com.inmobile.test.services.impls;
 
+import com.inmobile.test.dtos.LeaderboardEntryDTO;
 import com.inmobile.test.dtos.UserDTO;
 import com.inmobile.test.dtos.requests.CreateUserRequest;
 import com.inmobile.test.dtos.requests.LoginRequest;
@@ -16,13 +17,23 @@ import com.inmobile.test.repositories.UserRepository;
 import com.inmobile.test.services.JwtService;
 import com.inmobile.test.services.interfaces.UserServiceInterface;
 import lombok.RequiredArgsConstructor;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.redis.core.RedisTemplate;
+import org.springframework.data.redis.core.ZSetOperations;
 import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.ObjectMapper;
+import lombok.extern.slf4j.Slf4j;
 
+import java.time.Duration;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 
+@Slf4j
 @Service
 @RequiredArgsConstructor
 public class UserService implements UserServiceInterface {
@@ -32,6 +43,9 @@ public class UserService implements UserServiceInterface {
     private final UserMapper userMapper;
     private final PasswordEncoder passwordEncoder;
     private final RefreshTokenRepository refreshTokenRepository;
+    private final RedisTemplate<String, String> redisTemplate;
+    @Autowired
+    private ObjectMapper objectMapper;
 
     @Override
     public LoginResponse login(LoginRequest request) {
@@ -76,15 +90,63 @@ public class UserService implements UserServiceInterface {
 
     @Override
     public UserDTO me(Long id) throws Exception {
+        String cacheKey = "user:profile:" + id;
+
+        String cachedJson = redisTemplate.opsForValue().get(cacheKey);
+
+        if (cachedJson != null) {
+            try {
+                log.info("Cache hit for user profile with ID: " + id);
+                return objectMapper.readValue(cachedJson, UserDTO.class);
+            } catch (JacksonException e) {
+                // Log the error or handle it as needed
+                throw new RuntimeException("Failed to parse cached user data", e);
+            }
+        }
 
         User user = userRepository.findById(id).orElseThrow(() -> new Exception("User Not Found"));
-        return userMapper.toUserDTO(user);
+        
+        var response = userMapper.toUserDTO(user);
+
+        try {
+
+
+            log.info("cache update for: " + user.getEmail());
+            String jsonToCache = objectMapper.writeValueAsString(response);
+            
+            // Save to Redis with an expiration time of 10 minutes
+            redisTemplate.opsForValue().set(cacheKey, jsonToCache, Duration.ofMinutes(10));
+        } catch (JacksonException e) {
+            log.error("Error writing cache for user " + id, e);
+        }
+        return response;
     }
 
     @Override
-    public List<UserDTO> leaderboard() {
+    public List<LeaderboardEntryDTO> leaderboard() {
 
-        List<UserDTO> list = userRepository.findTop10ByOrderByScoreDesc().stream().map(userMapper::toUserDTO).toList();
+        String cacheKey = "game:leaderboard";
+
+        Set<ZSetOperations.TypedTuple<String>> topUsersFromRedis = 
+            redisTemplate.opsForZSet().reverseRangeWithScores(cacheKey, 0, 9);
+        
+        if (topUsersFromRedis != null && !topUsersFromRedis.isEmpty()) {
+            log.info("Cache hit for leaderboard");
+            return topUsersFromRedis.stream().map(tuple -> {
+                LeaderboardEntryDTO dto = new LeaderboardEntryDTO();
+                dto.setEmail(tuple.getValue());
+                dto.setScore(tuple.getScore().intValue()); 
+                return dto;
+            }).toList();
+        }
+
+        List<LeaderboardEntryDTO> list = userRepository.findTop10ByOrderByScoreDesc().stream().map(userMapper::toLeaderboardEntryDTO).toList();
+
+        for (LeaderboardEntryDTO user : list) {
+            redisTemplate.opsForZSet().add(cacheKey, user.getEmail(), user.getScore());
+        }
+
+        log.info("Cache updated for leaderboard");
         return list;
     }
 

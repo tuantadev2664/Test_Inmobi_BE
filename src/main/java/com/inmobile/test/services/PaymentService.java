@@ -2,21 +2,33 @@ package com.inmobile.test.services;
 
 import com.inmobile.test.configuration.PaymentConfiguration;
 import com.inmobile.test.dtos.responses.PaymentResponse;
+import com.inmobile.test.mapper.UserMapper;
 import com.inmobile.test.models.User;
 import com.inmobile.test.repositories.UserRepository;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.stereotype.Service;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.ObjectMapper;
 
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
 import java.text.SimpleDateFormat;
+import java.time.Duration;
 import java.util.*;
 
+@Slf4j
 @Service
 @RequiredArgsConstructor
 public class PaymentService {
 
     private final UserRepository userRepository;
+    private final RedisTemplate<String, String> redisTemplate;
+    @Autowired
+    private ObjectMapper objectMapper;
+    private final UserMapper userMapper;
 
     public PaymentResponse createPayment(String ipAddr, Long userId) throws Exception{
 
@@ -95,6 +107,18 @@ public class PaymentService {
         user.setTurns(user.getTurns() + 5);
         userRepository.save(user);
 
-        return "Payment success, added 10 turns";
+        String cacheKey = "user:profile:" + userId;
+
+        try {
+            log.info("cache update for: " + user.getEmail());
+            String jsonToCache = objectMapper.writeValueAsString(userMapper.toUserDTO(user));
+
+            // Save to Redis with an expiration time of 10 minutes
+            redisTemplate.opsForValue().set(cacheKey, jsonToCache, Duration.ofMinutes(10));
+        } catch (JacksonException e) {
+            log.error("Error writing cache for user " + userId, e);
+        }
+
+        return "Payment success, added 5 turns";
     }
 }

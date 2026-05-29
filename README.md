@@ -7,6 +7,7 @@ Spring Boot application with authentication, guessing game, and payment integrat
 - Java 17 or higher
 - Maven 3.6+
 - SQL Server
+- Redis (via Docker)
 - Git
 
 ## Setup Instructions
@@ -18,13 +19,26 @@ git clone <repository-url>
 cd test
 ```
 
-### 2. Configure Environment Variables
+### 2. Run Redis By Docker Desktop
+
+```bash
+docker run -d --name redis -p 6379:6379 redis:latest
+```
+
+### 3. Configure Environment Variables
 
 Add the following environment variables to your system or set them before running the application:
 
 ```bash
 GOOGLE_CLIENT_ID=your_google_client_id
 GOOGLE_CLIENT_SECRET=your_google_client_secret
+# e.g. http://localhost:3000/api/auth/google/callback
+GOOGLE_REDIRECT_URI=your_google_redirect_uri
+
+VNPAY_SECRET_KEY=your_vnpay_secret_key
+# e.g. http://localhost:3000/api/payment/callback
+VNPAY_RETURN_URL=your_vnpay_return_url
+VNPAY_TMN_CODE=your_vnpay_tmn_code
 ```
 
 These are referenced in `src/main/resources/application.yaml`:
@@ -33,14 +47,20 @@ These are referenced in `src/main/resources/application.yaml`:
 google:
   client-id: ${GOOGLE_CLIENT_ID}
   secret-key: ${GOOGLE_CLIENT_SECRET}
+  redirect-uri: ${GOOGLE_REDIRECT_URI}
+
+vnpay:
+  secret-key: ${VNPAY_SECRET_KEY}
+  return-url: ${VNPAY_RETURN_URL}
+  tmn-code: ${VNPAY_TMN_CODE}
 ```
 
-### 3. Setup Database
+### 4. Setup Database
 
 Run the SQL script to create the database schema:
 
 ```bash
-# Execute the script located at: D:\java-spring\test\script.sql
+# Execute the script located at: ./script.sql
 ```
 
 Make sure your SQL Server is running on `localhost:1433` with the following credentials:
@@ -51,7 +71,7 @@ Make sure your SQL Server is running on `localhost:1433` with the following cred
 
 (You can modify these in `application.yaml` if needed)
 
-### 4. Run the Backend Application
+### 5. Run the Backend Application
 
 ```bash
 mvn spring-boot:run
@@ -59,7 +79,7 @@ mvn spring-boot:run
 
 The application will start on `http://localhost:8080`
 
-### 5. Run the Frontend Application
+### 6. Run the Frontend Application
 
 Follow the instructions in your frontend repository to start the FE application.
 
@@ -293,6 +313,7 @@ The application configuration can be found in `src/main/resources/application.ya
 - **Database Connection**: SQL Server configuration
 - **JWT Secret**: Used for token generation and validation
 - **Google OAuth**: Client ID and Secret for Google authentication
+- **Redis**: Host and port for Redis connection (default: `localhost:6379`)
 - **Server Port**: Default is 8080
 
 ---
@@ -303,7 +324,9 @@ The application configuration can be found in `src/main/resources/application.ya
 - **Spring Security** - Authentication and authorization
 - **JWT** - Token-based authentication
 - **SQL Server** - Database
+- **Redis** - Caching and session storage
 - **Google OAuth 2.0** - Social login
+- **VNPay** - Payment gateway
 - **Maven** - Build tool
 
 ---

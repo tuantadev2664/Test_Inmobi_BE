@@ -1,5 +1,6 @@
 package com.inmobile.test.controllers;
 
+import com.inmobile.test.dtos.LeaderboardEntryDTO;
 import com.inmobile.test.dtos.UserDTO;
 import com.inmobile.test.dtos.requests.LoginRequest;
 import com.inmobile.test.dtos.responses.ApiResponse;
@@ -28,8 +29,8 @@ public class UserController {
     }
 
     @GetMapping("/leaderboard")
-    ApiResponse<List<UserDTO>>  leaderboard(){
+    ApiResponse<List<LeaderboardEntryDTO>>  leaderboard(){
         var data = userService.leaderboard();
-        return new ApiResponse<List<UserDTO>> (HttpStatus.OK.value(), "List success", data);
+        return new ApiResponse<List<LeaderboardEntryDTO>> (HttpStatus.OK.value(), "List success", data);
     }
 }

@@ -40,7 +40,7 @@ public class GuessController {
         if(data.isWin()){
             return new ApiResponse<GuessResponse> (HttpStatus.OK.value(), "Congratulations! You guessed the number.", data);
         } else {
-            return new ApiResponse<GuessResponse> (HttpStatus.BAD_REQUEST.value(), "Sorry, you didn't guess the number.", data);
+            return new ApiResponse<GuessResponse> (HttpStatus.OK.value(), "Sorry, you didn't guess the number.", data);
         }   
     }
 }

@@ -82,6 +82,8 @@ public class UserService implements UserServiceInterface {
             user.setPassword(passwordEncoder.encode(request.getPassword()));
             userRepository.save(user);
 
+            redisTemplate.opsForZSet().add("game:leaderboard", user.getEmail(), (int) user.getScore());
+
             return userMapper.toUserResponse(user);
         } catch (Exception e) {
             throw new RuntimeException(e);

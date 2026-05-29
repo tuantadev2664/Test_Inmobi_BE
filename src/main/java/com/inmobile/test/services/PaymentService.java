@@ -5,6 +5,8 @@ import com.inmobile.test.dtos.responses.PaymentResponse;
 import com.inmobile.test.mapper.UserMapper;
 import com.inmobile.test.models.User;
 import com.inmobile.test.repositories.UserRepository;
+
+import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -96,13 +98,14 @@ public class PaymentService {
             return paymentResponse;
     }
 
+    @Transactional
     public String handleCallback(String responseCode, Long userId) throws Exception {
 
         if (!"00".equals(responseCode)) {
             throw new Exception("Payment failed with code: " + responseCode);
         }
 
-        User user = userRepository.findById(userId)
+        User user = userRepository.findByIdForUpdate(userId)
                 .orElseThrow(() -> new Exception("User not found"));
         user.setTurns(user.getTurns() + 5);
         userRepository.save(user);
